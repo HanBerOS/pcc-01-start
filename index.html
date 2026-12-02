@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第 1 章 · 起步 · 逐步讲解与练习</title>
+<style>
+  :root{
+    --ink:#141518;
+    --ink2:#4b5158;
+    --ink3:#8d949d;
+    --line:#e2e5e9;
+    --bg:#f4f5f7;
+    --paper:#fff;
+    --accent:#d2461f;
+    --accent-soft:#fdf0ea;
+    --ok:#14713c;
+    --bad:#c0392b;
+    --code:#f6f7f9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg);color:var(--ink);font-size:15px;
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.75;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  input{font:inherit;color:inherit;}
+  code,pre,.mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;}
+
+  /* 顶栏 */
+  .top{
+    position:sticky;top:0;z-index:30;
+    background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+  .brand span{color:var(--accent);}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--ink3);letter-spacing:.4px;}
+  .top-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:6px 11px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;font-size:13px;color:var(--ink2);white-space:nowrap;
+  }
+  .pill:hover{border-color:#ccd1d7;color:var(--ink);}
+  .pill b{color:var(--accent);font-weight:600;}
+  .prog{font-size:12px;color:var(--ink3);white-space:nowrap;}
+
+  /* 布局 */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;}
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr;} }
+
+  .side{padding-top:18px;font-size:13px;}
+  .side-lbl{font-size:11px;color:var(--ink3);letter-spacing:.6px;padding:2px 8px 6px;}
+  .nav-btn{
+    display:flex;align-items:center;gap:8px;width:100%;
+    padding:9px 10px;border-radius:9px;text-align:left;color:var(--ink2);line-height:1.4;
+  }
+  .nav-btn:hover{background:#eceff2;color:var(--ink);}
+  .nav-btn.on{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);color:var(--ink);font-weight:600;}
+  .nav-btn .idx{min-width:19px;height:18px;flex:none;display:grid;place-items:center;padding:0 5px;border-radius:9px;background:#e8ebee;color:var(--ink3);font-size:10.5px;letter-spacing:.2px;}
+  .nav-btn.on .idx{background:var(--accent);color:#fff;}
+  .nav-btn .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#ccd2d8;}
+  .nav-btn .dot.g{background:var(--ok);}
+  .nav-btn .dot.y{background:#d99104;}
+  .nav-group{margin-bottom:14px;}
+  @media (max-width:900px){
+    .side{display:none;}
+    .side.open{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;}
+  }
+
+  .main{padding-top:18px;min-width:0;}
+  .paper{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 26px rgba(20,25,35,.05);
+    padding:26px 30px 34px;
+  }
+  @media (max-width:900px){ .paper{padding:18px 16px 24px;} }
+
+  /* 正文 */
+  .kicker{font-size:11.5px;letter-spacing:1.2px;color:var(--accent);font-weight:600;margin-bottom:4px;}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.3px;}
+  .sub{font-size:12.5px;color:var(--ink3);margin:0 0 20px;}
+
+  h2{font-size:15.5px;margin:26px 0 8px;display:flex;align-items:center;gap:8px;}
+  h2::before{content:"";width:3px;height:14px;background:var(--accent);border-radius:2px;}
+  h3{font-size:14px;margin:16px 0 4px;color:var(--ink);}
+  p{margin:6px 0;}
+  ul{margin:6px 0 6px 1.1em;padding:0;}
+  li{margin:3px 0;}
+  .note{color:var(--ink2);font-size:14px;}
+  .tip{
+    background:var(--accent-soft);border-left:2px solid #e8a78f;
+    padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#7a4630;margin:10px 0;
+  }
+  pre{
+    background:var(--code);border:1px solid #e7eaee;border-radius:9px;
+    padding:12px 14px;margin:8px 0;overflow-x:auto;font-size:13px;line-height:1.6;
+  }
+  pre b{color:var(--accent);font-weight:500;}
+  code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:.92em;}
+  .out{color:var(--ink3);}
+
+  /* 例题 */
+  .ex{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;}
+  .ex-h{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;margin-bottom:2px;}
+  .ex-q{font-size:14px;margin:2px 0 8px;}
+  .ex-a{font-size:13.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;}
+  .ex-a b{color:var(--ink);}
+
+  /* 练习 */
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;color:var(--ink2);
+  }
+  .btn:hover{border-color:#ccd1d7;color:var(--ink);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .btn.primary:hover{opacity:.9;color:#fff;}
+  .btn.ghost{border-color:transparent;background:#f3f5f7;}
+  .spacer{flex:1;}
+
+  .score{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13.5px;align-items:center;gap:12px;flex-wrap:wrap;}
+  .score.show{display:flex;}
+  .score.good{background:#eef7f1;border:1px solid #cfe7d8;color:var(--ok);}
+  .score.mid{background:#fdf6e8;border:1px solid #f0dfb8;color:#8a5a00;}
+  .score.bad{background:#fdeeec;border:1px solid #f2cfc9;color:var(--bad);}
+  .score .big{font-size:19px;font-weight:700;}
+  .score .s2{color:var(--ink2);}
+
+  .qlist{counter-reset:q;margin-top:8px;}
+  .q{
+    counter-increment:q;position:relative;
+    padding:14px 2px 12px 2.2em;text-indent:-2.2em;
+    border-bottom:1px dashed #eceff2;font-size:14.5px;
+  }
+  .q:last-child{border-bottom:none;}
+  .q .no{font-weight:600;color:var(--ink);}
+  .q .no::after{content:".";color:var(--ink3);}
+  .q .tag{
+    text-indent:0;display:inline-block;font-size:10.5px;color:#9a7b52;
+    background:#faf4e9;border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;
+    font-family:-apple-system,"PingFang SC",sans-serif;
+  }
+  .q .stem{text-indent:0;display:inline;}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;text-indent:0;}
+  .opts.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  @media (max-width:700px){ .opts.two{grid-template-columns:1fr;} }
+  .opt{
+    display:flex;gap:9px;align-items:flex-start;
+    padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;text-align:left;font-size:14px;line-height:1.6;color:var(--ink2);
+  }
+  .opt:hover{border-color:#ccd1d7;color:var(--ink);background:#fcfdfd;}
+  .opt .k{
+    width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #cfd5db;
+    display:grid;place-items:center;font-size:11px;color:var(--ink3);margin-top:2px;
+  }
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);}
+  .opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opt.ok{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+  .opt.ok .k{background:#1b7a41;border-color:#1b7a41;color:#fff;}
+  .opt.bad{border-color:#efcbc4;background:#fdf0ee;color:#9c2f20;}
+  .opt.bad .k{background:var(--bad);border-color:var(--bad);color:#fff;}
+
+  .blank{
+    display:inline-block;border:none;border-bottom:1.4px solid #6a727c;
+    background:transparent;text-align:center;padding:0 .12em;margin:0 .1em;
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.95em;
+    line-height:1.7;border-radius:0;outline:none;color:var(--ink);
+  }
+  .blank:focus{border-bottom-color:var(--accent);background:#fdfbfa;}
+  .blank.ok{border-bottom-color:var(--ok);color:var(--ok);}
+  .blank.bad{border-bottom-color:var(--bad);color:var(--bad);}
+
+  .expl{
+    text-indent:0;display:none;margin:8px 0 0;
+    font-size:13px;color:var(--ink2);background:#f7f8fa;border-radius:8px;padding:9px 12px;
+  }
+  .expl.show{display:block;}
+  .expl b{color:var(--accent);}
+  .verdict{font-size:12px;margin-left:6px;}
+  .verdict.ok{color:var(--ok);}
+  .verdict.bad{color:var(--bad);}
+
+  /* 编程题 */
+  .task{background:#fbfbfc;border:1px dashed #dcdfe4;border-radius:10px;padding:10px 12px;margin:8px 0 0;text-indent:0;}
+  .task .ask{font-size:13.5px;}
+  .task .ref{display:none;margin-top:8px;}
+  .task .ref.show{display:block;}
+  .selfcheck{display:flex;gap:8px;margin-top:8px;text-indent:0;}
+  .selfcheck button{font-size:12px;padding:4px 10px;border-radius:7px;border:1px solid var(--line);color:var(--ink2);}
+  .selfcheck button.on{border-color:#bfe0cb;background:#f0f8f3;color:#1b5e37;}
+
+  .empty{padding:40px 10px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.9;}
+  .empty h3{color:var(--ink);font-size:16px;margin:0 0 6px;}
+
+  .wb{padding:12px 0;border-bottom:1px dashed #eceff2;font-size:14px;}
+  .wb .meta{font-size:11.5px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+  .wb .meta .n{color:var(--bad);}
+  .wb .acts{display:flex;gap:8px;margin-top:6px;}
+  .mini{border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;color:var(--ink2);}
+  .mini:hover{border-color:#ccd1d7;color:var(--ink);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+    background:#1b1d21;color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:80vw;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (max-width:900px){
+    .top-in{flex-wrap:wrap;gap:8px;padding:8px 12px;}
+    .brand small{display:none;}
+    .top-right{order:2;margin-left:auto;}
+    .paper{padding:16px 14px 22px;}
+    h1{font-size:19px;}
+    .q{font-size:13.8px;}
+    .mbar{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    }
+    .mbar .btn{flex:1;justify-content:center;padding:11px 12px;}
+    body{padding-bottom:64px;}
+    .toast{bottom:78px;}
+  }
+  .mbar{display:none;}
+
+  .foot{max-width:1120px;margin:0 auto;padding:0 16px 28px;font-size:12px;color:var(--ink3);}
+  .foot a{color:var(--ink2);text-decoration:none;border-bottom:1px solid #d8dde2;}
+
+
+  .step-lbl{font-size:11px;letter-spacing:.8px;color:var(--ink3);margin:10px 0 3px;}
+  ol.steps{margin:4px 0 4px 1.3em;padding:0;font-size:13.5px;color:var(--ink2);}
+  ol.steps li{margin:4px 0;}
+  ol.steps b{color:var(--ink);}
+  pre.outpre{background:#fbfbf7;border-color:#e6e8d9;color:#3f4a2c;}
+  .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+  .pages .pg{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc;}
+  .pages img{width:100%;height:170px;object-fit:cover;object-position:center;display:block;}
+  .pg-note{grid-column:1/-1;font-size:12px;color:var(--ink3);}
+  .chap-desc{font-size:13px;color:var(--ink2);background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;}
+
+  @media print{
+    @page{size:A4;margin:14mm;}
+    body{background:#fff;}
+    .top,.side,.bar,.score,.mbar,.toast,.expl,.verdict,.selfcheck{display:none !important;}
+    .wrap{display:block;padding:0;max-width:none;}
+    .main{padding:0;}
+    .paper{border:none;box-shadow:none;padding:0;}
+    .q{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <div class="brand">Python <span>第 1 章</span><small>按教材课时 · 讲解 / 逐步例题 / 练习</small></div>
+    <div class="prog" id="prog"></div>
+    <div class="top-right">
+      <button class="pill" id="btnMenu" style="display:none">目录</button>
+      <button class="pill" id="btnWrong">错题本 <b id="wcount">0</b></button>
+      <button class="pill" id="btnExport">导出记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="foot">配套练习：<a href="https://hanberos.github.io/B/" target="_blank" rel="noopener">化学 · 物理 练习册</a>　·　本页进度只保存在这台设备上</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COURSE = {
+ "units": [
+  {
+   "name": "第 1 章 · 起步",
+   "lessons": [
+    {
+     "id": "ch01-1_1",
+     "idx": 1,
+     "no": "1.1",
+     "title": "搭建编程环境",
+     "sub": "教材 1.1 · 装 Python、进解释器、认清提示符",
+     "points": [
+      {
+       "h": "1. 装哪个版本",
+       "p": [
+        "教材要求 <b>Python 3.9 或更高</b>（书里示例用的是 3.11）。装 3.10、3.12、3.13 都能跑书上所有代码。",
+        "查版本：<code>python3 --version</code>，能打印出 <code>Python 3.11.0</code> 这类信息，才算装好、并且在 PATH 里。"
+       ]
+      },
+      {
+       "h": "2. 进交互式解释器",
+       "p": [
+        "macOS / Linux 输入 <code>python3</code>；Windows 输入 <code>python</code>。",
+        "出现 <code>&gt;&gt;&gt;</code> 就进了 Python：敲一行、算一行，关掉就没了。",
+        "退出用 <code>exit()</code>，或按 <code>Ctrl+D</code>（Windows 按 <code>Ctrl+Z</code> 再回车）。"
+       ],
+       "code": "<span class=\"out\">&gt;&gt;&gt;</span> print(\"Hello Python interpreter!\")\nHello Python interpreter!"
+      },
+      {
+       "h": "3. 别把终端提示符当 Python 提示符",
+       "list": [
+        "<code>%</code>、<code>$</code> 是 macOS / Linux 的终端提示符；<code>C:\\&gt;</code> 是 Windows 命令提示符；只有 <code>&gt;&gt;&gt;</code> 才是 Python。",
+        "Windows 安装时<b>必须勾选 Add Python 3.x to PATH</b>，否则命令行里输入 python 会提示“不是内部或外部命令”。",
+        "Python 2 和 Python 3 是两套命令（<code>python</code> / <code>python3</code>），教材一律用 Python 3。"
+       ]
+      },
+      {
+       "h": "4. 程序要存成 .py 文件",
+       "p": [
+        "解释器适合试算，不适合写程序。真正的程序要写在 <b>.py</b> 文件里：系统靠扩展名认出它是 Python，编辑器才有语法高亮。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "在 macOS 上确认版本，进入解释器算 2 + 3，然后退出。",
+       "code": "$ python3 --version\nPython 3.11.0 (main, ...)\n$ python3\n<span class=\"out\">&gt;&gt;&gt;</span> 2 + 3\n5\n<span class=\"out\">&gt;&gt;&gt;</span> exit()",
+       "a": "<b>三个动作：</b>查版本用 <code>python3 --version</code>；进解释器用 <code>python3</code>，看到 <code>&gt;&gt;&gt;</code> 才敲代码；退出用 <code>exit()</code>。注意 macOS 上没有 <code>python</code> 这个命令。",
+       "steps": [
+        [
+         "查版本",
+         "python3 --version 输出版本号，确认 Python 已装好且在 PATH 里。"
+        ],
+        [
+         "进入解释器",
+         "输入 python3，看到 >>> 才是 Python；此前的 $ 是终端提示符。"
+        ],
+        [
+         "试算",
+         "2 + 3 立即得到 5，说明解释器在一行一行地执行。"
+        ],
+        [
+         "退出",
+         "exit() 或 Ctrl+D 回到终端，刚才敲的代码不会保留。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "终端提示符是 C:\\Users\\HanBer> 时，直接敲 print(1) 会发生什么？",
+       "a": "<b>报错。</b>这时还在 Windows 命令提示符里，不是 Python。要先输入 <code>python</code> 进解释器，出现 <code>&gt;&gt;&gt;</code> 后再敲 <code>print(1)</code>。分清“现在是 shell 还是 Python”，是本章第一个坎。",
+       "steps": [
+        [
+         "判断环境",
+         "C:\\Users\\...> 是 Windows 命令提示符，不是 >>>，所以现在不是 Python。"
+        ],
+        [
+         "直接敲的后果",
+         "print(1) 被当成 DOS 命令，报“不是内部或外部命令”。"
+        ],
+        [
+         "正确做法",
+         "先输入 python 进解释器，出现 >>> 后再敲 print(1)。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "书里要求的最低 Python 版本是多少？",
+       "opts": [
+        "Python 2.7",
+        "Python 3.6",
+        "Python 3.9",
+        "必须是 Python 3.11"
+       ],
+       "a": 2,
+       "ex": "教材明确写：只要安装 3.9 或更高版本，就能运行本书所有代码。3.11 只是编写时的最新版。"
+      },
+      {
+       "t": "single",
+       "stem": "在 macOS 的终端里启动 Python 3 解释器，应该输入？",
+       "opts": [
+        "python",
+        "python3",
+        "py",
+        "python3.11.exe"
+       ],
+       "a": 1,
+       "ex": "macOS 里 python 可能指向过期的系统 Python 或根本不存在，必须用 python3；Windows 才用 python。"
+      },
+      {
+       "t": "single",
+       "stem": "终端里出现 >>> 这个符号，说明？",
+       "opts": [
+        "程序崩溃了",
+        "正在等待输入文件名",
+        "已经进入 Python 交互式解释器",
+        "终端正在下载 Python"
+       ],
+       "a": 2,
+       "ex": ">>> 是 Python 的交互式提示符，后面可以直接敲代码，回车立即执行并显示结果。"
+      },
+      {
+       "t": "single",
+       "stem": "文件名的 .py 扩展名有什么用？",
+       "opts": [
+        "让文件变小",
+        "告诉编辑器和系统这是 Python 程序，用 Python 解释器运行",
+        "表示这是第 1 版文件",
+        "没有作用，随便写"
+       ],
+       "a": 1,
+       "ex": "教材原话：末尾的 .py 指出这是一个 Python 程序，因此编辑器将使用 Python 解释器来运行它。"
+      },
+      {
+       "t": "single",
+       "stem": "关闭 Python 交互式解释器，下列哪种做法正确？",
+       "opts": [
+        "按 Ctrl+C",
+        "输入 exit() 或按 Ctrl+D",
+        "直接合上电脑",
+        "输入 quit Python"
+       ],
+       "a": 1,
+       "ex": "exit() 是官方写法；快捷键是 Ctrl+D（Windows 为 Ctrl+Z 再回车）。Ctrl+C 只是中断当前正在跑的程序。"
+      },
+      {
+       "t": "judge",
+       "stem": "Python 2 和 Python 3 的启动命令完全一样，可以混用。",
+       "a": false,
+       "ex": "必须区分：Python 3 用 python3（Windows 用 python，但要确认 PATH 指向 3.x）。教材反复提醒 macOS 把所有 python 换成 python3。"
+      },
+      {
+       "t": "judge",
+       "stem": "只要装了 3.9 以上版本，书里所有代码都能运行。",
+       "a": true,
+       "ex": "教材 1.1.1 明确写了这一点。"
+      },
+      {
+       "t": "fill",
+       "q": "交互式解释器里，退出命令是 {}（也可以按 Ctrl+D）。",
+       "a": [
+        "exit()|exit"
+       ],
+       "ex": "exit() 后面那对括号不能省——它是一个函数调用。"
+      },
+      {
+       "t": "fill",
+       "q": "Windows 安装 Python 时，必须勾选的复选框是 Add Python 3.x to {}。",
+       "a": [
+        "PATH|Path"
+       ],
+       "ex": "勾了 PATH，才能在任意目录的终端里直接敲 python。"
+      },
+      {
+       "t": "fill",
+       "q": "在终端里查 Python 版本，命令是 {}。",
+       "a": [
+        "python3 --version|python --version|python3 -V|python -V"
+       ],
+       "ex": "macOS / Linux 用 python3，Windows 用 python；能输出版本号，说明装好了而且 PATH 配对了。"
+      },
+      {
+       "t": "judge",
+       "stem": "在交互式解释器里敲过的代码，关掉窗口后还能原样再运行一遍。",
+       "a": false,
+       "ex": "解释器只算当前这一行，退出就清空。要保留、要反复运行，必须写成 .py 文件。"
+      },
+      {
+       "t": "single",
+       "stem": "终端提示符是 C:\\Users\\HanBer> 时直接输入 print(1)，结果是？",
+       "opts": [
+        "报错，因为现在还在命令提示符里，不是 Python",
+        "输出 1",
+        "自动进入解释器并输出 1",
+        "没有任何反应"
+       ],
+       "a": 0,
+       "ex": "C:\\...> 是 Windows 命令提示符，print 是 Python 语句。先输入 python 进解释器，出现 >>> 再敲。"
+      }
+     ],
+     "pages": []
+    },
+    {
+     "id": "ch01-1_2",
+     "idx": 2,
+     "no": "1.2",
+     "title": "安装文本编辑器（VS Code）",
+     "sub": "教材 1.2 · 装扩展、打开文件夹、选解释器",
+     "points": [
+      {
+       "h": "1. 为什么还要编辑器",
+       "p": [
+        "解释器只能一行一行敲，退出就没了，也没法给程序起名、加注释。",
+        "编辑器把代码存成 .py 文件，提供语法高亮、自动补全、错误波浪线，还能一键运行。"
+       ]
+      },
+      {
+       "h": "2. 装 Python 扩展",
+       "p": [
+        "在 VS Code 左侧扩展面板搜 <code>Python</code>，安装 <b>Microsoft</b> 发布的那个（图标是蓝色蛇形）。",
+        "它负责语法检查、运行按钮、调试、以及“选择解释器”。没有它，VS Code 就是一个普通文本编辑器。"
+       ]
+      },
+      {
+       "h": "3. 打开文件夹，不要只打开文件",
+       "p": [
+        "菜单 <b>File &gt; Open Folder</b>，选中 <code>python_work</code> 文件夹。",
+        "好处：左侧资源管理器列出整个代码目录；内置终端默认就停在这个目录，不用每次 <code>cd</code>。"
+       ]
+      },
+      {
+       "h": "4. 选解释器，改完先保存",
+       "list": [
+        "命令面板 <code>Ctrl+Shift+P</code>（macOS <code>Cmd+Shift+P</code>）→ 输入 <b>Python: Select Interpreter</b> → 选带 <code>python3.x</code> 的那一项。",
+        "修改代码后必须 <b>Ctrl+S / Cmd+S</b> 保存，再运行；不保存跑的是磁盘上的旧版本。",
+        "教材建议把代码文件夹叫 <code>python_work</code>，放在桌面或主目录，路径短、好 cd。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "第一次用 VS Code 写 Python，正确的顺序是什么？",
+       "a": "<b>①</b> 装 Microsoft 的 Python 扩展；<b>②</b> File &gt; Open Folder 打开 python_work；<b>③</b> Python: Select Interpreter 选 python3.x；<b>④</b> 新建 hello_world.py，写完 Ctrl+S 保存；<b>⑤</b> Ctrl+F5 运行。顺序反了最容易出现“改了没生效”“解释器找不到”。",
+       "steps": [
+        [
+         "装扩展",
+         "左侧扩展面板搜 Python，安装 Microsoft 发布的那个，获得高亮与运行能力。"
+        ],
+        [
+         "打开文件夹",
+         "File > Open Folder 选 python_work，内置终端会停在同一目录。"
+        ],
+        [
+         "选解释器",
+         "命令面板里 Python: Select Interpreter 选 python3.x。"
+        ],
+        [
+         "保存再运行",
+         "Ctrl+S 保存，Ctrl+F5 运行；不保存跑的是旧文件。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "装了 VS Code、但没装 Python 扩展，还能不能运行程序？",
+       "a": "<b>能，但很难受。</b>你可以自己在终端敲 <code>python3 hello_world.py</code> 运行；失去的是语法高亮、拼写波浪线、一键运行和选择解释器的入口。所以扩展是必装项。",
+       "steps": [
+        [
+         "能不能跑",
+         "能：自己开终端敲 python3 hello_world.py 就行。"
+        ],
+        [
+         "少了什么",
+         "没有语法高亮、错误波浪线、一键运行按钮和解释器选择入口。"
+        ],
+        [
+         "结论",
+         "扩展不是运行 Python 的前提，但它是高效学习的前提。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "judge",
+       "stem": "没装 VS Code 就完全不能学 Python。",
+       "a": false,
+       "ex": "VS Code 只是推荐。教材也说：如果你已装了别的编辑器并会配置它运行 Python，也可以用它。"
+      },
+      {
+       "t": "fill",
+       "q": "教材建议把代码文件夹 python_work 放在{}上，后续步骤最省事。",
+       "a": [
+        "桌面|Desktop"
+       ],
+       "ex": "教材原话：将它放在桌面上可更轻松地完成后续步骤。"
+      },
+      {
+       "t": "single",
+       "stem": "在 VS Code 里写 Python，教材推荐装哪个扩展？",
+       "opts": [
+        "Microsoft 发布的 Python 扩展",
+        "Code Runner",
+        "Python 中文语言包",
+        "一个都不用装"
+       ],
+       "a": 0,
+       "ex": "认准发布者 Microsoft；它提供语法检查、运行、调试、选解释器。别的同类扩展可能只是换个按钮。"
+      },
+      {
+       "t": "single",
+       "stem": "为什么建议用 File > Open Folder 打开 python_work，而不是双击某个 .py 文件？",
+       "opts": [
+        "内置终端会定位到该目录，运行和切目录都省事",
+        "打开文件夹速度更快",
+        "只有文件夹模式才能保存文件",
+        "双击打开会删除文件"
+       ],
+       "a": 0,
+       "ex": "打开文件夹后，VS Code 的内置终端默认就在这个目录，python3 hello_world.py 直接能跑，不用先 cd。"
+      },
+      {
+       "t": "single",
+       "stem": "改完代码点运行，输出还是修改前的内容，最可能的原因是？",
+       "opts": [
+        "文件没保存",
+        "Python 没装",
+        "扩展没装",
+        "缩进写错了"
+       ],
+       "a": 0,
+       "ex": "运行的是磁盘上的文件，没 Ctrl+S 就还是旧版本。这是新手最高频的“灵异事件”。"
+      },
+      {
+       "t": "fill",
+       "q": "打开命令面板的快捷键是 Ctrl+Shift+P，macOS 上是 {}。",
+       "a": [
+        "Cmd+Shift+P|⌘+Shift+P|Command+Shift+P"
+       ],
+       "ex": "macOS 把 Ctrl 换成 Cmd，其余不变。"
+      },
+      {
+       "t": "fill",
+       "q": "选择解释器的命令是 Python: Select {}。",
+       "a": [
+        "Interpreter|解释器"
+       ],
+       "ex": "Select Interpreter 选中的解释器决定了运行和检查用的是哪个 Python。"
+      },
+      {
+       "t": "judge",
+       "stem": "VS Code 是 Python 官方编辑器，不装它就不能学 Python。",
+       "a": false,
+       "ex": "VS Code 是微软的通用编辑器，Python 官方只提供解释器。用 PyCharm、Sublime、甚至记事本都能写，只是不方便。"
+      },
+      {
+       "t": "judge",
+       "stem": "编辑器只是写文件的地方，真正执行代码的还是 Python 解释器。",
+       "a": true,
+       "ex": "编辑器负责写、存、提示；语法检查也调解释器。运行的本质是解释器读 .py 文件。"
+      },
+      {
+       "t": "single",
+       "stem": "刚装好 VS Code，第一次打开最该先做的两件事是？",
+       "opts": [
+        "装 Python 扩展、打开代码文件夹",
+        "先换主题和字体",
+        "先装十个插件",
+        "先建十个空文件"
+       ],
+       "a": 0,
+       "ex": "先把“能写、能跑”的最小链路打通，其他美化都是后话。"
+      }
+     ],
+     "pages": []
+    },
+    {
+     "id": "ch01-1_3",
+     "idx": 3,
+     "no": "1.3",
+     "title": "运行 hello_world.py",
+     "sub": "教材 1.3 · 第一个程序：写、存、跑",
+     "points": [
+      {
+       "h": "1. 三步走",
+       "list": [
+        "新建文件，存成 <b>hello_world.py</b>（必须带 .py）。",
+        "写入一行：<code>print(\"Hello Python world!\")</code>。",
+        "保存（Ctrl+S），然后 <b>Run &gt; Run Without Debugging</b>，或按 <b>Ctrl+F5</b>。"
+       ]
+      },
+      {
+       "h": "2. 输出在哪里",
+       "p": [
+        "VS Code 下方的<b>终端</b>面板：第一行是它替你执行的命令，下面才是程序输出。",
+        "输出里没有引号——引号只是告诉 Python “这是字符串”，不会打印出来。"
+       ]
+      },
+      {
+       "h": "3. print 是什么",
+       "p": [
+        "<code>print()</code> 是一个函数：把括号里的内容显示到终端。括号里可以是字符串、数字、变量、表达式。",
+        "程序<b>从上到下按行执行</b>；没有 print，就没有输出——不是程序没跑，而是它没让你看见。"
+       ]
+      },
+      {
+       "h": "4. 名字不用固定",
+       "p": [
+        "文件名随便起，只要以 <code>.py</code> 结尾；教材叫 hello_world.py 只是沿袭惯例。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "写出 hello_world.py 并运行。",
+       "code": "print(\"Hello Python world!\")",
+       "a": "<b>运行结果：</b><code>Hello Python world!</code><br>点 Run Without Debugging 后，终端会先显示执行的命令，再显示这一行输出。没有报错、没有输出，通常是文件没保存或 print 被注释掉了。",
+       "steps": [
+        [
+         "建文件",
+         "文件名 hello_world.py，扩展名必须是 .py。"
+        ],
+        [
+         "写代码",
+         "一行 print(\"Hello Python world!\")，引号成对、英文半角。"
+        ],
+        [
+         "运行",
+         "Ctrl+F5 或终端 python3 hello_world.py。"
+        ],
+        [
+         "读输出",
+         "终端第一行是执行命令，第二行才是 Hello Python world!。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "把输出改成中文和数字，怎么写？",
+       "code": "print(\"你好，Python\")\nprint(2026)",
+       "a": "<b>两行输出：</b>你好，Python / 2026。<br>数字不用加引号；加了引号就变成字符串。print 每次调用输出一行，想输出多行就写多条 print。",
+       "steps": [
+        [
+         "第一行",
+         "print(\"你好，Python\")：字符串加引号，中文没问题。"
+        ],
+        [
+         "第二行",
+         "print(2026)：数字不加引号，加引号就变成字符串。"
+        ],
+        [
+         "结果",
+         "每条 print 输出一行，顺序与代码一致。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "在 VS Code 里不调试、直接运行程序，菜单和快捷键是？",
+       "opts": [
+        "Run ▶ Start Debugging，F5",
+        "Run ▶ Run Without Debugging，Ctrl+F5",
+        "Terminal ▶ New Terminal，Ctrl+`",
+        "File ▶ Save，Ctrl+S"
+       ],
+       "a": 1,
+       "ex": "F5 是带调试运行；教材用的是 Run Without Debugging / Ctrl+F5，输出直接出现在底部终端。"
+      },
+      {
+       "t": "fill",
+       "q": "执行 print(\"Hello Python world!\")，屏幕上输出：{}",
+       "a": [
+        "Hello Python world!"
+       ],
+       "ex": "print 把括号里字符串的内容原样打印，引号本身不输出。"
+      },
+      {
+       "t": "single",
+       "stem": "print() 函数的作用是？",
+       "opts": [
+        "把括号里的内容显示到终端",
+        "把内容写进文件",
+        "读取键盘输入",
+        "把结果存成数字"
+       ],
+       "a": 0,
+       "ex": "print 只负责“显示”。要写进文件得用文件操作，要读输入用 input()。"
+      },
+      {
+       "t": "single",
+       "stem": "运行结果显示在 VS Code 的哪个面板？",
+       "opts": [
+        "终端",
+        "问题",
+        "调试控制台",
+        "搜索结果"
+       ],
+       "a": 0,
+       "ex": "Run Without Debugging 在“终端”里跑；调试模式（F5）才用“调试控制台”。"
+      },
+      {
+       "t": "single",
+       "stem": "字符串两边的引号，打印时会一起显示吗？",
+       "opts": [
+        "不会，引号只是标记“这是字符串”",
+        "会，原样显示",
+        "会显示成单引号",
+        "看 print 的心情"
+       ],
+       "a": 0,
+       "ex": "引号是语法，不是内容。想打印引号本身，要写成 print('\"Hello\"') 或在字符串里转义。"
+      },
+      {
+       "t": "judge",
+       "stem": "文件名必须叫 hello_world.py，改成 hi.py 就运行不了。",
+       "a": false,
+       "ex": "名字随意，只要求 .py 扩展名。教材用 hello_world.py 是传统，不是规定。"
+      },
+      {
+       "t": "judge",
+       "stem": "终端里一行输出都没有，可能是那行 print 被 # 注释掉了。",
+       "a": true,
+       "ex": "被注释的代码解释器会跳过；也可能是没保存、或 print 写在了没执行的函数里。"
+      },
+      {
+       "t": "fill",
+       "q": "Python 程序文件的扩展名是 {}。",
+       "a": [
+        ".py|py"
+       ],
+       "ex": "扩展名让系统知道用 Python 打开，也让编辑器开启语法高亮。"
+      },
+      {
+       "t": "fill",
+       "q": "在 VS Code 里“不调试、直接运行”的快捷键是 {}。",
+       "a": [
+        "Ctrl+F5|ctrl+f5"
+       ],
+       "ex": "Ctrl+F5 是 Run Without Debugging；F5 会进调试模式，多一层断点逻辑。"
+      },
+      {
+       "t": "code",
+       "q": "新建 hello_world.py，第一行输出 Hello Python world!，第二行输出一句你自己的话（中文也行）。",
+       "ref": "print(\"Hello Python world!\")\nprint(\"今天开始学 Python\")",
+       "note": "检查点：文件名以 .py 结尾、两行都保存了、终端里出现两行输出。"
+      }
+     ],
+     "pages": []
+    },
+    {
+     "id": "ch01-1_4",
+     "idx": 4,
+     "no": "1.4",
+     "title": "排错：读懂 traceback",
+     "sub": "教材 1.4 · 报错不可怕，可怕的是不看最后一行",
+     "points": [
+      {
+       "h": "1. traceback 从下往上读",
+       "p": [
+        "<b>最后一行</b>：错误类型 + 具体说明，比如 <code>NameError: name 'mesage' is not defined</code>。",
+        "<b>倒数第二行</b>：出错的那句代码；再往上是文件名和行号（<code>line 2</code>）。",
+        "先修最后一行说的问题，其余多是连锁反应。"
+       ],
+       "code": "Traceback (most recent call last):\n  File \"hello_world.py\", line 2, in &lt;module&gt;\n    print(mesage)\nNameError: name 'mesage' is not defined. Did you mean: 'message'?"
+      },
+      {
+       "h": "2. 三类最常见的错误",
+       "list": [
+        "<b>NameError</b>：名字没定义——变量名拼错、大小写不一致、先用了后赋值。",
+        "<b>SyntaxError</b>：语法不对——引号不配对、括号少一个、用了中文引号或中文冒号。",
+        "<b>IndentationError</b>：缩进不一致——多打了空格，或和前面对不齐。"
+       ]
+      },
+      {
+       "h": "3. Did you mean 是白送的答案",
+       "p": [
+        "Python 3.10 以后，拼错的变量名会直接提示 <code>Did you mean: 'message'?</code>，照着改就行。",
+        "错误信息里的行号是<b>发现问题的那一行</b>；少一个右括号时，报的往往是下一行。"
+       ]
+      },
+      {
+       "h": "4. 一次只修一个",
+       "p": [
+        "改一处 → 保存 → 重新运行 → 看下一个错误。一次改十处，会连“哪处改对了”都不知道。",
+        "警告（Warning）不是错误：程序还能跑，但最好也看一眼。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "下面这段报错，问题在哪、怎么改？",
+       "code": "Traceback (most recent call last):\n  File \"hello_world.py\", line 2, in &lt;module&gt;\n    print(mesage)\nNameError: name 'mesage' is not defined. Did you mean: 'message'?",
+       "a": "<b>第 2 行把 message 拼成了 mesage</b>，Python 不认识这个名字。改回 <code>print(message)</code> 即可。最后一行已经给出了拼写建议，这是最省事的一类错误。",
+       "steps": [
+        [
+         "思路",
+         "先按题意拆成几个小动作，再逐行翻译成 Python。"
+        ],
+        [
+         "验证",
+         "运行后对照输出，不一致就先看 traceback 最后一行。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "字符串少一个引号会怎样？",
+       "code": "print(\"Hello Python world!)",
+       "a": "<b>SyntaxError: unterminated string literal</b>（字符串没有结束引号）。<br>如果引号用了中文的“ ”，会报 <code>SyntaxError: invalid character</code>——中文标点永远不能出现在代码里。",
+       "steps": [
+        [
+         "错误类型",
+         "SyntaxError: unterminated string literal——字符串没结束。"
+        ],
+        [
+         "原因",
+         "开引号有、闭引号没有，解释器读不下去。"
+        ],
+        [
+         "中文引号",
+         "用 “ ” 会报 invalid character，代码里只能英文引号。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "judge",
+       "stem": "程序能跑起来，就不用管终端里那些警告和报错了。",
+       "a": false,
+       "ex": "很多错误不阻止程序跑完，但会让结果不对。traceback 是排错最重要的线索。"
+      },
+      {
+       "t": "fill",
+       "q": "程序出错时，Python 解释器给出的那段“错误追溯记录”英文叫：{}",
+       "a": [
+        "traceback|Traceback"
+       ],
+       "ex": "traceback 会指出出错的文件、行号、代码和错误类型，是排错第一入口。"
+      },
+      {
+       "t": "judge",
+       "stem": "语法错误是最具体、最容易定位的错误类型。",
+       "a": false,
+       "ex": "教材原话：语法错误也是最不具体的错误类型，因此可能难以找出并修复。"
+      },
+      {
+       "t": "single",
+       "stem": "traceback 里最该先看的是哪一部分？",
+       "opts": [
+        "最后一行：错误类型和说明",
+        "第一行的 Traceback 字样",
+        "中间的文件路径",
+        "整个屏幕从上往下逐字读"
+       ],
+       "a": 0,
+       "ex": "最后一行直接告诉你“错在哪类、错在什么”，其余是定位信息。"
+      },
+      {
+       "t": "single",
+       "stem": "print(mesage) 报 NameError: name 'mesage' is not defined，正确修法是？",
+       "opts": [
+        "把 mesage 改成 message",
+        "给 mesage 加一对引号",
+        "把 print 改成 Print",
+        "删掉这一行"
+       ],
+       "a": 0,
+       "ex": "加引号会让它变成字符串，错误消失但输出也变了；这是最典型的“改错方向”。"
+      },
+      {
+       "t": "single",
+       "stem": "字符串用了中文引号 “Hello”，运行结果是？",
+       "opts": [
+        "SyntaxError：代码里有非法字符",
+        "正常输出 Hello",
+        "NameError",
+        "输出乱码"
+       ],
+       "a": 0,
+       "ex": "代码里只能用英文半角引号 \" 或 '。中文引号、中文括号、中文逗号都会触发 invalid character。"
+      },
+      {
+       "t": "single",
+       "stem": "IndentationError: unexpected indent 表示？",
+       "opts": [
+        "缩进不对：多了空格，或与上一行对不齐",
+        "变量名拼错了",
+        "引号没配对",
+        "文件不存在"
+       ],
+       "a": 0,
+       "ex": "Python 靠缩进划分代码块。同一层必须严格对齐，多一个空格都算错。"
+      },
+      {
+       "t": "fill",
+       "q": "traceback 的最后一行，冒号前是错误{}，冒号后是具体说明。",
+       "a": [
+        "类型|类型名|type"
+       ],
+       "ex": "例如 NameError: name 'x' is not defined —— 冒号前 NameError，冒号后是解释。"
+      },
+      {
+       "t": "judge",
+       "stem": "一段代码里有好几处错误，Python 会一次性全部报出来。",
+       "a": false,
+       "ex": "解释器碰到第一个错误就停下（语法错误在解析阶段、运行时错误在执行阶段），修完一个才看得到下一个。"
+      },
+      {
+       "t": "judge",
+       "stem": "SyntaxError 是 Python 读代码、还没开始执行时就发现的。",
+       "a": true,
+       "ex": "语法错误属于“解析期”，整份文件连第一行都不会执行；NameError 属于“运行期”，跑到那行才炸。"
+      }
+     ],
+     "pages": []
+    },
+    {
+     "id": "ch01-1_5",
+     "idx": 5,
+     "no": "1.5",
+     "title": "从终端运行 Python 程序",
+     "sub": "教材 1.5 · cd、ls/dir、python3 文件名",
+     "points": [
+      {
+       "h": "1. 三条命令走完流程",
+       "list": [
+        "<code>cd</code> 目录：进入程序所在的文件夹。",
+        "<code>ls</code>（macOS/Linux）或 <code>dir</code>（Windows）：看看文件在不在。",
+        "<code>python3 hello_world.py</code>（Windows：<code>python hello_world.py</code>）：运行。"
+       ]
+      },
+      {
+       "h": "2. 路径怎么写",
+       "list": [
+        "绝对路径：从根开始，<code>/Users/hanber/Desktop/python_work</code>、<code>C:\\Users\\HanBer\\Desktop\\python_work</code>。",
+        "相对路径：<code>.</code> 当前目录，<code>..</code> 上一级目录。",
+        "路径里有空格要加引号；输入时按 <b>Tab</b> 可以自动补全。"
+       ]
+      },
+      {
+       "h": "3. 为什么要会终端",
+       "p": [
+        "换一台没有 VS Code 的电脑、把程序发给别人跑、以后连服务器，都只有终端。它是最底层、最通用的运行方式。"
+       ]
+      },
+      {
+       "h": "4. 常见报错",
+       "p": [
+        "<code>can't open file 'hello_world.py': [Errno 2] No such file or directory</code> —— 十有八九是没 cd 到文件所在目录，或者文件名打错。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "在 macOS 上从主目录进入桌面的 python_work，列出文件并运行 hello_world.py。",
+       "code": "$ cd ~/Desktop/python_work\n$ ls\nhello_world.py\n$ python3 hello_world.py\nHello Python world!",
+       "a": "<b>顺序：</b>cd 进目录 → ls 确认文件在 → python3 文件名。<code>~</code> 表示当前用户主目录。任何一步顺序错，都会得到 No such file。",
+       "steps": [
+        [
+         "cd",
+         "cd ~/Desktop/python_work，~ 代表主目录。"
+        ],
+        [
+         "ls",
+         "列出目录内容，确认 hello_world.py 在里面。"
+        ],
+        [
+         "运行",
+         "python3 hello_world.py 输出结果；顺序不能反。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "在 Windows 命令提示符里做同一件事。",
+       "code": "C:\\Users\\HanBer> cd Desktop\\python_work\nC:\\Users\\HanBer\\Desktop\\python_work> dir\nhello_world.py\nC:\\Users\\HanBer\\Desktop\\python_work> python hello_world.py\nHello Python world!",
+       "a": "<b>差异只有两处：</b>列文件用 <code>dir</code>，启动命令用 <code>python</code> 而不是 <code>python3</code>。终端提示符会随着 cd 变成当前目录，可以随时确认自己在哪。",
+       "steps": [
+        [
+         "cd",
+         "cd Desktop\\python_work 切目录，提示符会跟着变。"
+        ],
+        [
+         "dir",
+         "Windows 用 dir 列文件，不是 ls。"
+        ],
+        [
+         "运行",
+         "python hello_world.py，注意 Windows 用 python。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "single",
+       "stem": "在 macOS / Linux 终端里，列出当前目录下所有未隐藏文件的命令是？",
+       "opts": [
+        "dir",
+        "ls",
+        "cd",
+        "list"
+       ],
+       "a": 1,
+       "ex": "ls = list。Windows 的对应命令才是 dir。"
+      },
+      {
+       "t": "single",
+       "stem": "在 Windows 命令提示符里查看当前目录有哪些文件，用哪个命令？",
+       "opts": [
+        "ls",
+        "dir",
+        "show",
+        "cd"
+       ],
+       "a": 1,
+       "ex": "课本 1.5.1：Windows 用 dir 显示当前目录中的所有文件。"
+      },
+      {
+       "t": "single",
+       "stem": "要进入桌面的 python_work 文件夹，用哪个命令？",
+       "opts": [
+        "cd Desktop/python_work",
+        "ls Desktop/python_work",
+        "open Desktop",
+        "run python_work"
+       ],
+       "a": 0,
+       "ex": "cd = change directory，切换目录。Windows 写法是 cd Desktop\\python_work。"
+      },
+      {
+       "t": "fill",
+       "q": "在 macOS 终端、已进入 hello_world.py 所在目录的情况下，运行这个程序的命令是：{}",
+       "a": [
+        "python3 hello_world.py"
+       ],
+       "ex": "macOS/Linux 用 python3；Windows 用 python hello_world.py。"
+      },
+      {
+       "t": "single",
+       "stem": "运行 python3 hello_world.py 之前，必须先做什么？",
+       "opts": [
+        "用 cd 进入文件所在的目录",
+        "先打开 VS Code",
+        "先 print 一下",
+        "重启终端"
+       ],
+       "a": 0,
+       "ex": "解释器按当前目录找文件。人不在那个目录，就报 can't open file。"
+      },
+      {
+       "t": "fill",
+       "q": "查看当前所在目录的命令是 {}。",
+       "a": [
+        "pwd|cd"
+       ],
+       "ex": "pwd 打印当前路径；cd 是切换目录，不带参数时在部分 shell 里也有类似效果，但标准答案是 pwd。"
+      },
+      {
+       "t": "single",
+       "stem": "报 python3: can't open file 'hello_world.py': [Errno 2] No such file or directory，说明？",
+       "opts": [
+        "当前目录里没有这个文件，路径或文件名不对",
+        "Python 没装好",
+        "文件被系统锁住了",
+        "需要管理员权限"
+       ],
+       "a": 0,
+       "ex": "先 pwd 看自己在哪、ls 看文件在不在、再核对文件名大小写。"
+      },
+      {
+       "t": "judge",
+       "stem": "ls 在 Windows 命令提示符里也能用来列出文件。",
+       "a": false,
+       "ex": "Windows 命令提示符用 dir；PowerShell 里 ls 是别名才能用。教材按系统分开讲。"
+      },
+      {
+       "t": "fill",
+       "q": "路径里的 .. 表示{}目录。",
+       "a": [
+        "上级|父|上一层|上一级"
+       ],
+       "ex": ".. 是上一级，. 是当前目录，~ 是主目录。"
+      },
+      {
+       "t": "fill",
+       "q": "在终端里输入路径时，按 {} 键可以自动补全文件名。",
+       "a": [
+        "Tab|tab"
+       ],
+       "ex": "Tab 补全能避免超长文件名手打出错。"
+      }
+     ],
+     "pages": []
+    },
+    {
+     "id": "ch01-1_6",
+     "idx": 6,
+     "no": "1.6",
+     "title": "本章练习（练习 1-1 ~ 1-3）",
+     "sub": "教材 1.6 · 小结与课后练习，全部动手做一遍",
+     "points": [
+      {
+       "h": "本章速查",
+       "list": [
+        "查版本 <code>python3 --version</code>；进解释器 <code>python3</code>；退出 <code>exit()</code> / <code>Ctrl+D</code>。",
+        "程序存成 <b>.py</b>；运行用 <code>Ctrl+F5</code>，或终端 <code>python3 文件名</code>。",
+        "报错先读 traceback <b>最后一行</b>，再看行号，一次只改一处。",
+        "切目录 <code>cd</code>，列文件 <code>ls</code> / <code>dir</code>。"
+       ]
+      },
+      {
+       "h": "练习怎么做才有效",
+       "p": [
+        "先自己写、自己跑；跑不通就读报错，别立刻看答案。答案只用来核对“我漏了哪一步”。",
+        "每道练习都在终端里再跑一次——同一份代码，两条路径都能跑通，才算真的会。"
+       ]
+      }
+     ],
+     "examples": [
+      {
+       "q": "练习 1-1 的参考答案长什么样？",
+       "code": "print(\"Hello Python world!\")\nprint(\"HanBer\")",
+       "a": "<b>输出两行：</b>Hello Python world! 和 HanBer。<br>检查点：文件名 .py、保存了、终端里确实出现两行，而不是只有一行。",
+       "steps": [
+        [
+         "写两行",
+         "两条 print 各输出一句话，顺序从上到下。"
+        ],
+        [
+         "保存运行",
+         "存成 .py，Ctrl+F5 跑一次，再终端跑一次。"
+        ],
+        [
+         "验收",
+         "终端里出现两行输出，没有 Traceback。"
+        ]
+       ],
+       "out": ""
+      },
+      {
+       "q": "练习 1-2 让你故意写错，怎么写、怎么读？",
+       "code": "Print(\"Hello Python world!\")\n# NameError: name 'Print' is not defined\n\nprint(\"Hello Python world!)\n# SyntaxError: unterminated string literal",
+       "a": "<b>第一种：</b>把 print 首字母大写，Python 把它当变量名，报 NameError。<br><b>第二种：</b>删掉右引号，报 SyntaxError。<br>要求能说出“错误类型 + 出错行号”，这就是本章的核心能力。",
+       "steps": [
+        [
+         "故意写错",
+         "把 print 写成 Print，报 NameError。"
+        ],
+        [
+         "换一种错",
+         "删掉右引号，报 SyntaxError。"
+        ],
+        [
+         "说出两点",
+         "每种错误都要能指出“错误类型 + 行号”。"
+        ]
+       ],
+       "out": ""
+      }
+     ],
+     "items": [
+      {
+       "t": "code",
+       "q": "练习 1.2 输入错误：在 hello_world.py 里故意写错一处（如把 print 写成 Print，或删掉一个引号），运行并读懂报错，再改回来。",
+       "ref": "Print(\"Hello Python world!\")\n# NameError: name 'Print' is not defined\n# 大小写写错 → 名称错误；若删掉右引号 → SyntaxError",
+       "note": "这一题不要求交代码，要求你能说出“错误类型 + 出错行号”。"
+      },
+      {
+       "t": "code",
+       "q": "练习 1-3 无限技能：如果你有无穷多的编程技能，你会用它们做什么？用 print 打印至少三行答案。",
+       "ref": "print(\"我会写一个帮同学自动整理错题的程序。\")\nprint(\"再做一个只用键盘就能玩的小游戏。\")\nprint(\"最后教更多人自己动手写代码。\")",
+       "note": "要求：至少三条 print，每条一句完整的话；能一次跑通、中文不乱码。"
+      },
+      {
+       "t": "fill",
+       "q": "启动解释器后出现 {}，说明已经进入 Python。",
+       "a": [
+        ">>>|三个大于号"
+       ],
+       "ex": "三个大于号是交互式提示符，这时候敲的才是 Python 代码。"
+      },
+      {
+       "t": "fill",
+       "q": "退出解释器除了 exit()，还可以按 {}。",
+       "a": [
+        "Ctrl+D|ctrl+d|Ctrl+Z"
+       ],
+       "ex": "macOS / Linux 用 Ctrl+D，Windows 用 Ctrl+Z 再回车。"
+      },
+      {
+       "t": "fill",
+       "q": "从终端运行程序，命令是 python3 加上{}。",
+       "a": [
+        "文件名|程序文件名|hello_world.py"
+       ],
+       "ex": "python3 后面跟 .py 文件的路径；不在同目录就要写路径。"
+      },
+      {
+       "t": "single",
+       "stem": "traceback 里的 line 3 表示什么？",
+       "opts": [
+        "出错位置在第 3 行",
+        "程序一共有 3 行",
+        "第 3 个文件出错",
+        "Python 版本是 3"
+       ],
+       "a": 0,
+       "ex": "行号指向“问题被发现的地方”，括号不配对时可能指向下一行。"
+      },
+      {
+       "t": "single",
+       "stem": "程序报错后，最合理的处理顺序是？",
+       "opts": [
+        "读最后一行 → 找到那一行 → 改一处 → 重新运行",
+        "整份代码重写",
+        "重装 Python",
+        "先把报错窗口关掉"
+       ],
+       "a": 0,
+       "ex": "一次只改一个变量，才能知道是哪次改动生效了。"
+      },
+      {
+       "t": "judge",
+       "stem": "装好 Python 后，双击 .py 文件就一定能运行成功。",
+       "a": false,
+       "ex": "Windows 可能没关联、路径可能不对、程序本身也可能报错。终端运行是最可靠的方式。"
+      },
+      {
+       "t": "judge",
+       "stem": "同一个 .py 文件，用 VS Code 的 Ctrl+F5 和终端 python3 运行，结果一样。",
+       "a": true,
+       "ex": "两者都是调同一个解释器跑同一个文件，只是入口不同。"
+      },
+      {
+       "t": "fill",
+       "q": "本章排错的第一习惯：先看报错信息的{}一行。",
+       "a": [
+        "最后|最后那|末尾"
+       ],
+       "ex": "最后一行 = 错误类型 + 说明，信息量最大。"
+      }
+     ],
+     "pages": []
+    }
+   ]
+  }
+ ]
+};
+
+/* ================= 状态 ================= */
+const KEY = "tnv.pcc.ch01";
+let S = load();
+
+function load(){
+  try{
+    const o = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return Object.assign({v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}, o);
+  }catch(e){ return {v:1, view:"lesson", lesson:null, ans:{}, wrong:{}, graded:{}, selfdone:{}}; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toast(m){
+  const el=$("#toast"); el.textContent=m; el.classList.add("on");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),1800);
+}
+let saveT=null;
+function saveDebounced(){ clearTimeout(saveT); saveT=setTimeout(save,400); }
+
+function findLesson(id){
+  for(const u of COURSE.units) for(const l of u.lessons) if(l.id===id) return {u,l};
+  return null;
+}
+const allLessons = () => COURSE.units.flatMap(u=>u.lessons.map(l=>({u,l})));
+const itemKey = (lid,qi)=>lid+"|"+qi;
+
+function normalize(s){
+  return String(s||"").trim().toLowerCase()
+    .replace(/\s+/g,"")
+    .replace(/[，,。．、；;：:！!？?"'“”‘’（）()《》【】]/g,"")
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+}
+function fillOK(v,ans){ return normalize(v)===normalize(ans) || normalize(v)===normalize(String(ans).replace(/[-]/g,"-")); }
+
+/* ================= 侧栏 ================= */
+function renderSide(){
+  const side=$("#side");
+  side.innerHTML = COURSE.units.map(u=>{
+    const btns = u.lessons.map((l,i)=>{
+      const g=S.graded[l.id];
+      const dot = g ? ((g.right/(g.total||1))>=0.8?"g":"y") : "";
+      return `<button class="nav-btn ${S.lesson===l.id?"on":""}" data-lid="${l.id}">
+        <span class="idx">${esc(l.no||l.idx||i+1)}</span><span>${esc(l.title)}</span><span class="dot ${dot}"></span>
+      </button>`;
+    }).join("");
+    return `<div class="nav-group"><div class="side-lbl">${esc(u.name)}</div>${btns}</div>`;
+  }).join("");
+  $$(".nav-btn",side).forEach(b=>b.onclick=()=>{
+    S.lesson=b.dataset.lid; S.view="lesson"; save(); $("#side").classList.remove("open"); renderAll();
+  });
+}
+
+function renderProgress(){
+  const total = allLessons().length;
+  const done = allLessons().filter(x=>S.graded[x.l.id]).length;
+  $("#prog").textContent = `${done}/${total} 课时已练`;
+}
+
+/* ================= 题目渲染 ================= */
+function renderItem(l, it, qi){
+  const tag = it.t==="single"?"单选":it.t==="judge"?"判断":it.t==="fill"?"填空":"编程";
+  let body="";
+  if(it.t==="single"){
+    const two = it.opts.length===4 && it.opts.every(o=>String(o).length<=18);
+    body = `<div class="opts ${two?"two":""}">` + it.opts.map((o,i)=>
+      `<button class="opt" data-qi="${qi}" data-oi="${i}"><span class="k">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`
+    ).join("") + `</div>`;
+  }else if(it.t==="judge"){
+    body = `<div class="opts">
+      <button class="opt" data-qi="${qi}" data-oi="1"><span class="k">√</span><span>正确</span></button>
+      <button class="opt" data-qi="${qi}" data-oi="0"><span class="k">×</span><span>错误</span></button>
+    </div>`;
+  }else if(it.t==="fill"){
+    const parts = it.q.split(/(\{\})/g);
+    let bi=0;
+    body = `<span class="stem">` + parts.map(p=>{
+      if(p==="{}"){
+        const a = String(it.a[bi]||"").split("|")[0];
+        const w = Math.max(3.4, Math.min(16, a.length*1.0+1));
+        const html = `<input class="blank" data-qi="${qi}" data-bi="${bi}" data-base="${w.toFixed(1)}" style="width:${w.toFixed(1)}em" spellcheck="false" autocomplete="off">`;
+        bi++; return html;
+      }
+      return esc(p).replace(/\n/g,"<br>");
+    }).join("") + `</span>`;
+  }else{
+    body = `<div class="task">
+      <div class="ask">${esc(it.q)}</div>
+      <div style="margin-top:6px"><button class="mini" data-ref="${qi}">看参考写法</button></div>
+      <div class="ref" id="ref-${qi}"><pre>${esc(it.ref)}</pre><p style="font-size:12.5px;color:var(--ink3)">${esc(it.note||"")}</p></div>
+      <div class="selfcheck" data-qi="${qi}">
+        <button data-self="1" class="${S.selfdone[itemKey(l.id,qi)]===1?"on":""}">我写出来了</button>
+        <button data-self="0" class="${S.selfdone[itemKey(l.id,qi)]===0?"on":""}">还没写出来</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="q" data-qi="${qi}" data-lid="${l.id}">
+    <span class="no">${qi+1}</span>
+    <span class="tag">${tag}</span>${(it.t==="fill"||it.t==="code")?"":`<span class="stem">${esc(it.stem).replace(/\n/g,"<br>")}</span>`}
+    ${body}
+    ${it.ex?`<div class="expl" data-ex="${qi}"><b>解析：</b>${esc(it.ex)}</div>`:""}
+  </div>`;
+}
+
+/* ================= 课时页 ================= */
+function renderLesson(){
+  const main=$("#main");
+  let lid=S.lesson;
+  if(!lid || !findLesson(lid)) lid = allLessons()[0].l.id;
+  S.lesson=lid;
+  const {u,l}=findLesson(lid);
+  const total = l.items.filter(x=>x.t!=="code").length;
+
+  const pointsHTML = (l.points||[]).map(p=>{
+    let inner = "";
+    if(p.p) inner += p.p.map(t=>`<p class="note">${t}</p>`).join("");
+    if(p.list) inner += `<ul>` + p.list.map(t=>`<li>${t}</li>`).join("") + `</ul>`;
+    if(p.code) inner += `<pre>${esc(p.code)}</pre>`;
+    return `<h3>${esc(p.h)}</h3>${inner}`;
+  }).join("");
+
+  const exHTML = (l.examples||[]).map((e,i)=>`
+    <div class="ex">
+      <div class="ex-h">例题 ${i+1}</div>
+      <div class="ex-q">${esc(e.q)}</div>
+      ${e.code?`<div class="step-lbl">代码</div><pre>${esc(e.code)}</pre>`:""}
+      ${(e.steps&&e.steps.length)?`<div class="step-lbl">逐步讲解</div><ol class="steps">`+e.steps.map(s=>`<li><b>${esc(s[0])}</b>：${esc(s[1])}</li>`).join("")+`</ol>`:""}
+      ${e.out?`<div class="step-lbl">运行输出</div><pre class="outpre">${esc(e.out)}</pre>`:""}
+      <div class="ex-a"><b>解 / 易错：</b>${e.a}</div>
+    </div>`).join("");
+
+  main.innerHTML = `
+  <div class="paper">
+    <div class="kicker">${esc(u.name)}</div>
+    <h1>${l.no?`<span style="color:var(--ink3);font-weight:600">${esc(l.no)}</span> `:""}${esc(l.title)}</h1>
+    <p class="sub">${esc(l.sub||"")}</p>
+
+    <h2>知识点</h2>
+    ${pointsHTML}
+
+    ${exHTML?`<h2>例题</h2>${exHTML}`:""}
+
+    ${l.pages&&l.pages.length?`<h2>教材原页</h2><div class="pages">`+l.pages.map(p=>`<a class="pg" href="pages/${String(p).padStart(3,'0')}.jpg" target="_blank" rel="noopener"><img src="pages/${String(p).padStart(3,'0')}.jpg" alt="教材原页 ${p}" loading="lazy"></a>`).join("")+`<p class="pg-note">自己拍的教材原页，可点开放大核对；正文以本站整理为准。</p></div>`:""}
+
+    <h2>小练习</h2>
+    <div class="bar">
+      <button class="btn primary" id="btnGrade">批改</button>
+      <button class="btn" id="btnShow">显示答案</button>
+      <button class="btn" id="btnClear">清空本课</button>
+      <div class="spacer"></div>
+      <span class="prog" id="cnt"></span>
+      <button class="btn ghost" id="btnPrint">打印</button>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="qlist" id="qlist">${l.items.map((it,i)=>renderItem(l,it,i)).join("")}</div>
+  </div>
+  <div class="mbar">
+    <button class="btn" id="mShow">显示答案</button>
+    <button class="btn primary" id="mGrade">批改</button>
+  </div>`;
+
+  $("#cnt").textContent = `共 ${l.items.length} 题（自动批改 ${total} 题）`;
+  hydrate(l);
+  bind(l);
+}
+
+/* 还原作答、绑定交互 */
+function hydrate(l){
+  // 单选 / 判断
+  $$(".opt").forEach(btn=>{
+    const qi=+btn.dataset.qi, oi=+btn.dataset.oi;
+    const k = itemKey(l.id,qi);
+    const saved = S.ans[k];
+    if(saved!==undefined && String(saved)===String(oi)) btn.classList.add("sel");
+    btn.onclick=()=>{
+      $$(`.opt[data-qi="${qi}"]`).forEach(b=>b.classList.remove("sel","ok","bad"));
+      btn.classList.add("sel");
+      S.ans[k]=oi; saveDebounced();
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+    };
+  });
+  // 填空
+  $$(".blank").forEach(inp=>{
+    const qi=+inp.dataset.qi, bi=+inp.dataset.bi;
+    const k = itemKey(l.id,qi)+"|"+bi;
+    if(S.ans[k]!==undefined) inp.value=S.ans[k];
+    inp.addEventListener("input", ()=>{
+      S.ans[k]=inp.value; inp.classList.remove("ok","bad");
+      const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.remove("show");
+      saveDebounced();
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); const all=$$(".blank"); const i=all.indexOf(inp); if(i>=0&&i<all.length-1) all[i+1].focus(); }
+    });
+  });
+  // 编程题：参考写法 & 自评
+  $$("[data-ref]").forEach(b=>b.onclick=()=>{
+    $(`#ref-${b.dataset.ref}`).classList.toggle("show");
+  });
+  $$("[data-self]").forEach(b=>b.onclick=()=>{
+    const qi=+b.closest(".selfcheck").dataset.qi;
+    const k=itemKey(l.id,qi);
+    S.selfdone[k]=+b.dataset.self;
+    save();
+    $$(`.selfcheck[data-qi="${qi}"] button`).forEach(x=>x.classList.toggle("on", x.dataset.self===b.dataset.self));
+  });
+  // 恢复上次批改结果
+  const g=S.graded[l.id];
+  if(g && g.right!==undefined){
+    paintScore(g.right,g.total,l);
+  }
+}
+
+function paintScore(right,total,l){
+  const pct = total?Math.round(right/total*100):0;
+  const box=$("#score");
+  box.className = "score show " + (pct>=85?"good":pct>=60?"mid":"bad");
+  box.innerHTML = `<span class="big">${pct} 分</span>
+    <span class="s2">自动批改：对 ${right} / ${total} 题</span>`;
+}
+
+/* ================= 批改 ================= */
+function grade(l){
+  const auto = l.items.filter(x=>x.t!=="code");
+  if(!auto.length){ toast("这一课没有可自动批改的题"); return; }
+  let filled=0, right=0, total=0, wrongList=[], rightList=[];
+
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      total++;
+      const k=itemKey(l.id,qi);
+      const val=S.ans[k];
+      const ans = it.t==="single" ? it.a : (it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("ok","bad");
+        if(+b.dataset.oi===+val) b.classList.add("sel");
+      });
+      if(val!==undefined) filled++;
+      const ok = (val!==undefined && +val===+ans);
+      if(ok) right++;
+      $$(".opt",el).forEach(b=>{
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+        else if(+b.dataset.oi===+val && !ok) b.classList.add("bad");
+      });
+      if(!ok && val!==undefined) wrongList.push(qi);
+      if(ok) rightList.push(qi);
+    }else if(it.t==="fill"){
+      let itemOK=true, any=false;
+      $$(".blank",el).forEach(inp=>{
+        total++;
+        const bi=+inp.dataset.bi;
+        const ans=String(it.a[bi]).split("|");
+        const ok = ans.some(a=>fillOK(inp.value,a));
+        inp.classList.toggle("ok",ok);
+        inp.classList.toggle("bad",!ok);
+        if(inp.value.trim()){ filled++; any=true; }
+        if(ok) right++; else itemOK=false;
+      });
+      if(!itemOK && any) wrongList.push(qi);
+      if(itemOK && any) rightList.push(qi);
+    }
+  });
+
+  S.graded[l.id]={right,total,at:Date.now()};
+  // 错题本
+  wrongList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    const prev=S.wrong[k];
+    S.wrong[k]={lid:l.id,qi,count:(prev?prev.count:0)+1,last:Date.now(),
+      my: (l.items[qi].t==="fill" ? $$(`.blank[data-qi="${qi}"]`).map(x=>x.value.trim()).filter(Boolean).join(" / ") : "")};
+  });
+  // 做对的题目自动从错题本移出
+  rightList.forEach(qi=>{
+    const k=itemKey(l.id,qi);
+    if(S.wrong[k]) delete S.wrong[k];
+  });
+  save();
+  paintScore(right,total,l);
+  updateCounts();
+  renderSide();
+  if(right===total) toast("全对，这课可以过了");
+  else if(filled===0) toast("还没作答：先做题再点批改");
+  else toast(`批改完成：错了 ${total-right} 题，点解析看原因`);
+}
+
+/* ================= 显示答案 / 清空 ================= */
+function showAnswers(l){
+  l.items.forEach((it,qi)=>{
+    const el=$(`.q[data-qi="${qi}"]`);
+    if(!el) return;
+    if(it.t==="single"||it.t==="judge"){
+      const ans = it.t==="single"?it.a:(it.a?1:0);
+      $$(".opt",el).forEach(b=>{
+        b.classList.remove("bad");
+        if(+b.dataset.oi===+ans) b.classList.add("ok");
+      });
+    }else if(it.t==="fill"){
+      $$(".blank",el).forEach(inp=>{
+        inp.classList.remove("bad");
+        const bi=+inp.dataset.bi;
+        inp.placeholder=String(it.a[bi]).split("|")[0];
+      });
+    }
+    const ex=$(`.expl[data-ex="${qi}"]`); if(ex) ex.classList.add("show");
+  });
+  toast("答案和解析已展开");
+}
+
+function clearLesson(l){
+  const pre=l.id+"|";
+  Object.keys(S.ans).forEach(k=>{ if(k.startsWith(pre)) delete S.ans[k]; });
+  Object.keys(S.selfdone).forEach(k=>{ if(k.startsWith(pre)) delete S.selfdone[k]; });
+  delete S.graded[l.id];
+  save(); renderAll(); toast("本课作答已清空");
+}
+
+/* ================= 错题本 ================= */
+function updateCounts(){
+  $("#wcount").textContent = Object.keys(S.wrong).length;
+}
+
+function renderWrong(){
+  const main=$("#main");
+  const rows=Object.entries(S.wrong).sort((a,b)=>(b[1].last||0)-(a[1].last||0));
+  if(!rows.length){
+    main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">做错的题会自动进来，保存在本机</p>
+      <div class="empty">还没有错题。<br>做完一课的练习点“批改”，错的会收进来。</div></div>`;
+    return;
+  }
+  const html=rows.map(([k,w])=>{
+    const f=findLesson(w.lid); if(!f) return "";
+    const it=f.l.items[w.qi]; if(!it) return "";
+    const stem = it.t==="fill" ? it.q.replace(/\{\}/g,"＿＿") : it.stem;
+    let answer="";
+    if(it.t==="single") answer=it.opts[it.a];
+    else if(it.t==="judge") answer=it.a?"正确":"错误";
+    else if(it.t==="fill") answer=it.a.map(a=>String(a).split("|")[0]).join(" / ");
+    else answer="看参考写法";
+    const d=new Date(w.last||Date.now());
+    return `<div class="wb">
+      <div class="meta"><span>${esc(f.u.name)} · ${esc(f.l.title)}</span><span>第 ${w.qi+1} 题</span>
+        <span class="n">错过 ${w.count} 次</span><span>${d.getMonth()+1}/${d.getDate()}</span></div>
+      <div>${esc(stem)}</div>
+      ${w.my?`<p style="font-size:13px;color:var(--bad);margin:4px 0 0">你答的：${esc(w.my)}</p>`:""}
+      <p style="font-size:13px;color:var(--ok);margin:2px 0 0">正确答案：${esc(answer)}</p>
+      <div class="acts">
+        <button class="mini" data-go="${w.lid}|${w.qi}">去做这题</button>
+        <button class="mini" data-rm="${k}">已掌握</button>
+      </div>
+    </div>`;
+  }).join("");
+  main.innerHTML=`<div class="paper"><h1>错题本</h1><p class="sub">共 ${rows.length} 题 · 再做对会自动移出</p>
+    <div class="bar"><button class="btn primary" id="wbFirst">从第一道开始</button><button class="btn" id="wbClear">全部清空</button></div>
+    <div style="margin-top:8px">${html}</div></div>`;
+  $$("[data-go]").forEach(b=>b.onclick=()=>{
+    const [lid,qi]=b.dataset.go.split("|");
+    S.lesson=lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${qi}"]`); if(el){ el.scrollIntoView({block:"center"}); } },60);
+  });
+  $$("[data-rm]").forEach(b=>b.onclick=()=>{ delete S.wrong[b.dataset.rm]; save(); updateCounts(); renderWrong(); toast("已移出"); });
+  $("#wbClear").onclick=()=>{ if(confirm("清空全部错题？")){ S.wrong={}; save(); updateCounts(); renderWrong(); } };
+  $("#wbFirst").onclick=()=>{
+    const first=Object.values(S.wrong)[0]; if(!first) return;
+    S.lesson=first.lid; S.view="lesson"; save(); renderAll();
+    setTimeout(()=>{ const el=$(`.q[data-qi="${first.qi}"]`); if(el) el.scrollIntoView({block:"center"}); },60);
+  };
+}
+
+/* ================= 导出 ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  const d=new Date();
+  a.href=URL.createObjectURL(blob);
+  a.download=`Python学习记录_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast("已导出学习记录");
+}
+
+/* ================= 事件 ================= */
+function bind(l){
+  $("#btnGrade").onclick=()=>grade(l);
+  $("#btnShow").onclick=()=>showAnswers(l);
+  $("#btnClear").onclick=()=>{ if(confirm("清空本课的作答和批改记录？")) clearLesson(l); };
+  $("#btnPrint").onclick=()=>window.print();
+  const mG=$("#mGrade"), mS=$("#mShow");
+  if(mG) mG.onclick=()=>{ grade(l); window.scrollTo({top:0,behavior:"smooth"}); };
+  if(mS) mS.onclick=()=>showAnswers(l);
+}
+
+function renderAll(){
+  renderSide(); updateCounts(); renderProgress();
+  if(S.view==="wrong") renderWrong(); else renderLesson();
+  $("#btnMenu").style.display = window.innerWidth<=900 ? "inline-flex":"none";
+}
+
+$("#btnWrong").onclick=()=>{ S.view="wrong"; save(); renderAll(); };
+$("#btnExport").onclick=exportData;
+$("#btnMenu").onclick=()=>$("#side").classList.toggle("open");
+window.addEventListener("resize",()=>{ $("#btnMenu").style.display = window.innerWidth<=900?"inline-flex":"none"; });
+window.addEventListener("beforeunload", save);
+
+(function init(){
+  S.view="lesson";
+  if(!S.lesson || !findLesson(S.lesson)) S.lesson = allLessons()[0].l.id;
+  renderAll();
+})();
+</script>
+</body>
+</html>
